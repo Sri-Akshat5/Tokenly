@@ -385,7 +385,7 @@ See the LICENSE file for details.
   
 ## Contributing
 
-Contributions are welcome!
+Contributions are welcome !
 
 Please read CONTRIBUTING.md before opening an issue or submitting a pull request.
 
