@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 const DEFAULT_TITLE = 'Tokenly – Auth-as-a-Service for Developers (JWT & PASETO)';
 const DEFAULT_DESCRIPTION =
     'Tokenly is a secure, multi-tenant Auth-as-a-Service. Add login, signup, JWT, PASETO, OAuth, magic links, and API key auth to any app in minutes. No SDK lock-in.';
-const DEFAULT_IMAGE = 'https://tokenly.codes/favicon.png';
+const DEFAULT_IMAGE = 'https://tokenly.codes/og-image.png';
 const SITE_URL = 'https://tokenly.codes';
 
 const BASE_KEYWORDS = "auth service, jwt auth, paseto auth, oauth provider, multi tenant auth, authentication api, developer tools, backend as a service, secure login";
@@ -64,13 +64,12 @@ export default function SEO({
             <link rel="canonical" href={canonicalUrl} />
 
             {/* SEO Enhancements */}
-            <meta name="theme-color" content="#0f172a" />
+            <meta name="theme-color" content="#000000" />
             <meta name="author" content={authorName} />
             <meta name="language" content="en" />
-            <meta name="geo.region" content="IN" />
 
             {/* Icons */}
-            <link rel="icon" href="/favicon.ico" />
+            <link rel="icon" type="image/png" href="/favicon.png" />
             <link rel="apple-touch-icon" href="/favicon.png" />
             <link rel="manifest" href="/site.webmanifest" />
 

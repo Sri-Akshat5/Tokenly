@@ -1,4 +1,13 @@
+import seoBlogsPart1 from './seoBlogsPart1.js';
+import seoBlogsPart2 from './seoBlogsPart2.js';
+import deepDiveBlogsPart1 from './deepDiveBlogsPart1.js';
+import deepDiveBlogsPart2 from './deepDiveBlogsPart2.js';
+
 const blogPosts = [
+    ...seoBlogsPart1,
+    ...seoBlogsPart2,
+    ...deepDiveBlogsPart1,
+    ...deepDiveBlogsPart2,
     {
         slug: 'what-is-jwt-authentication',
         title: 'What is JWT Authentication? A Complete Guide for Developers',

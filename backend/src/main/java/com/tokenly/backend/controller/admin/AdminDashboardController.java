@@ -37,9 +37,9 @@ public class AdminDashboardController {
             totalUsers += userRepository.countByApplication(app);
         }
 
-        // Get real API success rate from last 24 hours
+        // Get real API success rate and request count scoped to this tenant (last 24 hours)
         Double successRate = apiRequestLogService.getSuccessRateForClient(client, 24);
-        Long totalRequests = apiRequestLogService.getTotalRequestCount(24);
+        Long totalRequests = apiRequestLogService.getTotalRequestCountForClient(client, 24);
 
         DashboardStatsResponse stats = DashboardStatsResponse.builder()
                 .totalApplications(totalApps)

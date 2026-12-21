@@ -99,6 +99,12 @@ public class ApiRequestLogServiceImpl implements ApiRequestLogService {
     }
 
     @Override
+    public Long getTotalRequestCountForClient(Client client, int hours) {
+        LocalDateTime since = LocalDateTime.now().minusHours(hours);
+        return apiRequestLogRepository.countTotalByClientSince(client, since);
+    }
+
+    @Override
     public Long getTotalRequestCount(int hours) {
         LocalDateTime since = LocalDateTime.now().minusHours(hours);
         return apiRequestLogRepository.countTotalSince(since);

@@ -3,10 +3,13 @@ package com.tokenly.backend.service;
 import com.tokenly.backend.config.AppProperties;
 import com.tokenly.backend.dto.request.auth.UserLoginRequest;
 import com.tokenly.backend.dto.responce.auth.AuthResponse;
+import com.tokenly.backend.entity.ApiKey;
 import com.tokenly.backend.entity.Application;
 import com.tokenly.backend.enums.ApplicationEnvironment;
+import com.tokenly.backend.repository.ApiKeyRepository;
 import com.tokenly.backend.security.authflow.AuthFlow;
 import com.tokenly.backend.security.authflow.AuthFlowResolver;
+import com.tokenly.backend.security.util.OriginValidator;
 import com.tokenly.backend.service.impl.AuthServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,6 +50,12 @@ class AuthServiceTest {
 
     @Mock
     private AuthFlow authFlow;
+
+    @Mock
+    private ApiKeyRepository apiKeyRepository;
+
+    @Mock
+    private OriginValidator originValidator;
 
     @InjectMocks
     private AuthServiceImpl authService;
@@ -108,19 +118,25 @@ class AuthServiceTest {
     void requestMagicLink_ShouldStoreInRedisAndSendEmail() {
         // Arrange
         String email = "user@test.com";
+        String redirectUrl = "https://app.example.com/callback";
+        ApiKey apiKey = new ApiKey();
+        apiKey.setActive(true);
+        apiKey.setPublicKey("pk_test_123456");
+        apiKey.setAllowedOrigins("[\"*\"]");
+
         ValueOperations<String, String> valueOps = mock(ValueOperations.class);
         when(redisTemplate.opsForValue()).thenReturn(valueOps);
+        when(apiKeyRepository.findByApplication(testApplication)).thenReturn(List.of(apiKey));
+        when(originValidator.isAllowed(eq(redirectUrl), anyString())).thenReturn(true);
 
         when(appProperties.getAuth()).thenReturn(authProperties);
         when(authProperties.getMagicLinkExpiryMinutes()).thenReturn(15);
 
         // Act
-        authService.requestMagicLink(testApplication, email);
+        authService.requestMagicLink(testApplication, email, redirectUrl);
 
         // Assert
-        verify(valueOps).set(anyString(), anyString(), any());
-        
-        // EmailService.sendMagicLinkEmail(to, token, appId, appName)
-        verify(emailService).sendMagicLinkEmail(eq(email), anyString(), eq(testApplication.getId().toString()), eq("Test App"));
+        verify(valueOps).set(anyString(), eq(email), any());
+        verify(emailService).sendMagicLinkEmail(eq(email), anyString(), eq("pk_test_123456"), eq("Test App"), eq(redirectUrl));
     }
 }

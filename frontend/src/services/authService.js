@@ -15,7 +15,7 @@ export const authService = {
         if (clientData?.token) {
             localStorage.setItem('clientToken', clientData.token);
             // Store client info (without token)
-            const { token, ...client } = clientData;
+            const { token: _token, ...client } = clientData;
             localStorage.setItem('client', JSON.stringify(client));
         }
         return response.data;

@@ -144,7 +144,8 @@ export default function Dashboard() {
     );
 }
 
-function StatCard({ title, value, icon: Icon, description }) {
+function StatCard({ title, value, icon, description }) {
+    const Icon = icon;
     return (
         <Card className="p-4 group hover:border-zinc-700 transition-all duration-300 relative overflow-hidden">
             {/* Subtle gradient overlay on hover */}

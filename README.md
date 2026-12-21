@@ -44,6 +44,8 @@
 - [Features](#features)
 - [Architecture](#architecture)
 - [Quick Start](#quick-start)
+- [Deployment Modes (Open Source vs Website)](#deployment-modes-open-source-vs-website)
+- [Full Setup Guide](./SETUP_GUIDE.md)
 - [Core Concepts](#core-concepts)
 - [Authentication Modes](#authentication-modes)
 - [Configuration](#configuration)
@@ -233,7 +235,33 @@ npm install
 npm run dev
 ```
 
-The Vite preview server will launch the dashboard client (by default on port `5173`).
+The Vite dev server will launch the dashboard client (by default on port `5173`).
+
+### Quick Access URLs (Local)
+
+| Page / Endpoint | URL | Purpose |
+|---|---|---|
+| **Sign Up (Admin / Client)** | `http://localhost:5173/signup` | Create your top-level Client account |
+| **Login (Admin / Client)** | `http://localhost:5173/login` | Sign in to the management dashboard |
+| **Dashboard** | `http://localhost:5173/dashboard` | Manage applications, API keys, auth config & users |
+| **End-User Login UI** | `http://localhost:5173/auth/:appId/login` | Hosted end-user login page for an application |
+| **Docs & Blog** | `http://localhost:5173/docs` · `/blog` | Documentation and developer guides |
+| **Backend API / Swagger UI** | `http://localhost:8084` · `/swagger-ui.html` | REST API base URL and interactive OpenAPI docs |
+
+> Need complete step-by-step instructions (MySQL, Redis, `.env`, first-time signup via UI or `curl`, and production checklist)? Read the **[Full Setup Guide (`SETUP_GUIDE.md`)](./SETUP_GUIDE.md)**.
+
+---
+
+## Deployment Modes (Open Source vs Website)
+
+Tokenly supports **two frontend flows** controlled by the `VITE_INTERNAL_USE` flag in `frontend/.env`:
+
+| Mode | `VITE_INTERNAL_USE` | Purpose | Behavior |
+|---|---|---|---|
+| **Self-Hosted Open Source** | `false` *(default)* | Running your own instance locally or in production | Shows **Login** & **Sign Up** buttons in the Navbar, Landing, Docs, and Blog pages. Full dashboard workflow enabled. |
+| **Public Showcase Website** | `true` | Public marketing/docs site (like `tokenly.codes`) | Hides **Login** & **Sign Up** buttons and replaces CTAs with **Clone Repository** links to GitHub. |
+
+> Even when `VITE_INTERNAL_USE=true`, the `/signup` and `/login` routes still exist — set `VITE_INTERNAL_USE=false` and restart `npm run dev` to show them in the UI.
  
 ## Core Concepts
  

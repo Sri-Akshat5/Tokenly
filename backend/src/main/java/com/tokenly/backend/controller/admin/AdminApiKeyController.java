@@ -28,6 +28,7 @@ public class AdminApiKeyController {
 
     private final ApiKeyService apiKeyService;
     private final ApplicationRepository applicationRepository;
+    private final com.tokenly.backend.repository.ApiKeyRepository apiKeyRepository;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<ApiKeyResponse>>> listApiKeys(
@@ -78,7 +79,12 @@ public class AdminApiKeyController {
             @PathVariable UUID keyId
     ) {
         Client client = getClient(httpRequest);
-        getAndVerifyApplication(client, applicationId); // Verify ownership
+        Application application = getAndVerifyApplication(client, applicationId); // Verify ownership
+        ApiKey apiKey = apiKeyRepository.findById(keyId)
+                .orElseThrow(() -> new com.tokenly.backend.exception.NotFoundException("API key not found"));
+        if (!apiKey.getApplication().getId().equals(application.getId())) {
+            throw new ForbiddenException("API key does not belong to this application");
+        }
         log.info("Revoking API key: {}", keyId);
         apiKeyService.revokeApiKey(keyId);
         return ResponseEntity.ok(ApiResponse.success("API key revoked successfully", null));

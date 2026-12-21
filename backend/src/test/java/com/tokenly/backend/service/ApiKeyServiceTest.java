@@ -2,8 +2,10 @@ package com.tokenly.backend.service;
 
 import com.tokenly.backend.entity.ApiKey;
 import com.tokenly.backend.entity.Application;
+import com.tokenly.backend.enums.ApplicationEnvironment;
 import com.tokenly.backend.repository.ApiKeyRepository;
 import com.tokenly.backend.service.impl.ApiKeyServiceImpl;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +30,9 @@ class ApiKeyServiceTest {
     @Mock
     private ApiKeyRepository apiKeyRepository;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     @InjectMocks
     private ApiKeyServiceImpl apiKeyService;
 
@@ -40,6 +45,7 @@ class ApiKeyServiceTest {
         testApplication = new Application();
         testApplication.setId(UUID.randomUUID());
         testApplication.setAppName("Test App");
+        testApplication.setEnvironment(ApplicationEnvironment.DEV);
 
         testApiKeyId = UUID.randomUUID();
         testApiKey = new ApiKey();
@@ -54,6 +60,7 @@ class ApiKeyServiceTest {
     @Test
     void generateApiKey_ShouldCreateNewApiKey() {
         // Arrange
+        when(passwordEncoder.encode(anyString())).thenReturn("hashed-secret");
         when(apiKeyRepository.save(any(ApiKey.class))).thenReturn(testApiKey);
 
         // Act

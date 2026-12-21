@@ -1,7 +1,57 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Shield, Home, Settings as SettingsIcon, LogOut, LayoutDashboard, Activity, ChevronRight, Menu, X } from 'lucide-react';
+import { Settings as SettingsIcon, LogOut, LayoutDashboard, Activity, ChevronRight, Menu, X } from 'lucide-react';
 import authService from '../../services/authService';
+
+function SidebarNavContent({ isActive, onNavigate }) {
+    return (
+        <div className="space-y-8">
+            <div>
+                <p className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.2em] mb-6 px-4">Navigation</p>
+                <nav className="space-y-2">
+                    <SidebarItem
+                        to="/dashboard"
+                        icon={LayoutDashboard}
+                        label="Dashboard"
+                        active={isActive('/dashboard') || isActive('/app/')}
+                        onClick={onNavigate}
+                    />
+                    <SidebarItem
+                        to="/request-logs"
+                        icon={Activity}
+                        label="Request Logs"
+                        active={isActive('/request-logs')}
+                        onClick={onNavigate}
+                    />
+                    <SidebarItem
+                        to="/settings"
+                        icon={SettingsIcon}
+                        label="Account Settings"
+                        active={isActive('/settings')}
+                        onClick={onNavigate}
+                    />
+                </nav>
+            </div>
+
+            <div className="pt-8 border-t border-zinc-800/50">
+                <div className="p-6 rounded-2xl bg-zinc-900/40 border border-zinc-800/50">
+                    <p className="text-xs font-bold text-white mb-2">Need help?</p>
+                    <p className="text-[11px] text-zinc-500 leading-relaxed mb-4">
+                        Check our documentation or contact our specialized support team.
+                    </p>
+                    <Link
+                        to="/docs"
+                        className="text-[11px] font-bold text-white flex items-center gap-1 group"
+                        onClick={onNavigate}
+                    >
+                        Documentation
+                        <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                    </Link>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default function DashboardLayout({ children }) {
     const navigate = useNavigate();
@@ -20,53 +70,7 @@ export default function DashboardLayout({ children }) {
         return false;
     };
 
-    const NavItems = () => (
-        <div className="space-y-8">
-            <div>
-                <p className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.2em] mb-6 px-4">Navigation</p>
-                <nav className="space-y-2">
-                    <SidebarItem
-                        to="/dashboard"
-                        icon={LayoutDashboard}
-                        label="Dashboard"
-                        active={isActive('/dashboard') || isActive('/app/')}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                    />
-                    <SidebarItem
-                        to="/request-logs"
-                        icon={Activity}
-                        label="Request Logs"
-                        active={isActive('/request-logs')}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                    />
-                    <SidebarItem
-                        to="/settings"
-                        icon={SettingsIcon}
-                        label="Account Settings"
-                        active={isActive('/settings')}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                    />
-                </nav>
-            </div>
-
-            <div className="pt-8 border-t border-zinc-800/50">
-                <div className="p-6 rounded-2xl bg-zinc-900/40 border border-zinc-800/50">
-                    <p className="text-xs font-bold text-white mb-2">Need help?</p>
-                    <p className="text-[11px] text-zinc-500 leading-relaxed mb-4">
-                        Check our documentation or contact our specialized support team.
-                    </p>
-                    <Link
-                        to="/docs"
-                        className="text-[11px] font-bold text-white flex items-center gap-1 group"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                        Documentation
-                        <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                    </Link>
-                </div>
-            </div>
-        </div>
-    );
+    const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
     return (
         <div className="min-h-screen bg-black text-white selection:bg-white selection:text-black">
@@ -119,15 +123,15 @@ export default function DashboardLayout({ children }) {
             <div className="flex pt-20 relative">
                 {/* Fixed Sidebar - Desktop */}
                 <aside className="fixed left-0 top-20 bottom-0 w-72 bg-black border-r border-zinc-800/50 p-6 hidden lg:block overflow-y-auto">
-                    <NavItems />
+                    <SidebarNavContent isActive={isActive} onNavigate={closeMobileMenu} />
                 </aside>
 
                 {/* Mobile Sidebar Overlay */}
                 {isMobileMenuOpen && (
                     <div className="fixed inset-0 z-40 lg:hidden">
-                        <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
+                        <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={closeMobileMenu} />
                         <aside className="absolute left-0 top-20 bottom-0 w-72 bg-black border-r border-zinc-800/50 p-6 animate-in slide-in-from-left duration-200">
-                            <NavItems />
+                            <SidebarNavContent isActive={isActive} onNavigate={closeMobileMenu} />
                         </aside>
                     </div>
                 )}
@@ -143,7 +147,8 @@ export default function DashboardLayout({ children }) {
     );
 }
 
-function SidebarItem({ to, icon: Icon, label, active, onClick }) {
+function SidebarItem({ to, icon, label, active, onClick }) {
+    const Icon = icon;
     return (
         <Link
             to={to}

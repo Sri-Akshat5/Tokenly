@@ -59,7 +59,7 @@ function getLocalRagFallbackAnswer(query) {
  * @param {object} [options] 
  * @returns {Promise<{ answer: string, success: boolean, source: 'ai_engine' | 'local_rag' | 'fallback', latencyMs: number }>}
  */
-export async function queryContextAI(queryText, options = {}) {
+export async function queryContextAI(queryText) {
     const startTime = performance.now();
     const { sanitizedQuery, isTruncated } = sanitizeSelection(queryText);
 
@@ -79,7 +79,6 @@ export async function queryContextAI(queryText, options = {}) {
                 primaryUrl,
                 null,
                 {
-                    timeout: options.timeout || 12000,
                     headers: {
                         'Accept': 'application/json, text/plain, */*',
                     },
@@ -93,7 +92,6 @@ export async function queryContextAI(queryText, options = {}) {
                     directUrl,
                     null,
                     {
-                        timeout: options.timeout || 8000,
                         headers: {
                             'Accept': 'application/json, text/plain, */*',
                         },

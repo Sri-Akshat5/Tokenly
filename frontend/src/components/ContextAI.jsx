@@ -275,7 +275,7 @@ export default function ContextAI() {
             } else {
                 setResponse(result);
             }
-        } catch (err) {
+        } catch {
             setError("Please try again later.");
         } finally {
             setIsLoading(false);

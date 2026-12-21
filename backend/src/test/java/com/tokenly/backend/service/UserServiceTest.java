@@ -1,10 +1,13 @@
 package com.tokenly.backend.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tokenly.backend.config.AppProperties;
 import com.tokenly.backend.dto.request.auth.UserSignupRequest;
 import com.tokenly.backend.entity.Application;
 import com.tokenly.backend.entity.User;
 import com.tokenly.backend.enums.UserStatus;
 import com.tokenly.backend.repository.UserRepository;
+import com.tokenly.backend.security.PasswordEncoderFactory;
 import com.tokenly.backend.service.impl.UserServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +31,19 @@ class UserServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private PasswordEncoderFactory encoderFactory;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private ObjectMapper objectMapper;
+
+    @Mock
+    private ApplicationFieldService fieldService;
+
+    @Mock
+    private AppProperties appProperties;
 
     @Mock
     private EmailService emailService;
@@ -89,6 +104,7 @@ class UserServiceTest {
         request.setPassword("password123");
 
         when(userRepository.existsByApplicationAndEmail(any(Application.class), anyString())).thenReturn(false);
+        when(encoderFactory.getEncoderForApplication(testApplication)).thenReturn(passwordEncoder);
         when(passwordEncoder.encode(anyString())).thenReturn("hashed");
         when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
 

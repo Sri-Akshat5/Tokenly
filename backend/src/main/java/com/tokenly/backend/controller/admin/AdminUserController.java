@@ -151,7 +151,12 @@ public class AdminUserController {
             @PathVariable UUID sessionId
     ) {
         Client client = getClient(request);
-        getAndVerifyApplication(client, applicationId); // Verify ownership
+        Application application = getAndVerifyApplication(client, applicationId); // Verify ownership
+        Session session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new com.tokenly.backend.exception.NotFoundException("Session not found"));
+        if (!session.getApplication().getId().equals(application.getId())) {
+            throw new ForbiddenException("Session does not belong to this application");
+        }
         sessionService.revokeSession(sessionId);
         return ResponseEntity.ok(ApiResponse.success("Session revoked", null));
     }

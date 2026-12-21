@@ -998,7 +998,7 @@ function Step({ number, title, description }) {
     );
 }
 
-function CodeExample({ title, language, code }) {
+function CodeExample({ title, code }) {
     const [copied, setCopied] = useState(false);
 
     const copyCode = () => {

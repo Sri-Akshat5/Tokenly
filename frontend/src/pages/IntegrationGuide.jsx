@@ -760,7 +760,7 @@ curl -X POST "${baseUrl}/login" \\
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {setupSteps.map((step, index) => (
+                        {setupSteps.map((step) => (
                             <Link
                                 key={step.id}
                                 to={step.link}
@@ -875,7 +875,31 @@ curl -X POST "${baseUrl}/login" \\
     );
 }
 
-function EndpointCard({ endpoint, code, onGenerate, onCopy, isCopied, compact = false }) {
+function EndpointCodeBlock({ title, content, section, copiedSection, onCopy }) {
+    return (
+        <div className="mb-4">
+            <div className="flex items-center justify-between bg-zinc-900/50 px-4 py-2 rounded-t-xl border border-zinc-800">
+                <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
+                    {title}
+                </span>
+                <button
+                    onClick={() => onCopy(content, section)}
+                    className="text-zinc-500 hover:text-white transition-colors"
+                >
+                    {copiedSection === section ?
+                        <Check className="w-4 h-4 text-green-500" /> :
+                        <Copy className="w-4 h-4" />
+                    }
+                </button>
+            </div>
+            <pre className="bg-black/80 p-4 rounded-b-xl border border-t-0 border-zinc-800 font-mono text-xs leading-relaxed text-zinc-300 overflow-x-auto max-h-[250px]">
+                <code>{content}</code>
+            </pre>
+        </div>
+    );
+}
+
+function EndpointCard({ endpoint, code, onGenerate }) {
     const [copiedSection, setCopiedSection] = useState(null);
 
     const colorMap = {
@@ -897,28 +921,6 @@ function EndpointCard({ endpoint, code, onGenerate, onCopy, isCopied, compact = 
         setCopiedSection(section);
         setTimeout(() => setCopiedSection(null), 2000);
     };
-
-    const CodeBlock = ({ title, content, section, language = 'bash' }) => (
-        <div className="mb-4">
-            <div className="flex items-center justify-between bg-zinc-900/50 px-4 py-2 rounded-t-xl border border-zinc-800">
-                <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
-                    {title}
-                </span>
-                <button
-                    onClick={() => copyToClipboard(content, section)}
-                    className="text-zinc-500 hover:text-white transition-colors"
-                >
-                    {copiedSection === section ?
-                        <Check className="w-4 h-4 text-green-500" /> :
-                        <Copy className="w-4 h-4" />
-                    }
-                </button>
-            </div>
-            <pre className="bg-black/80 p-4 rounded-b-xl border border-t-0 border-zinc-800 font-mono text-xs leading-relaxed text-zinc-300 overflow-x-auto max-h-[250px]">
-                <code>{content}</code>
-            </pre>
-        </div>
-    );
 
     return (
         <Card className="overflow-hidden border-zinc-800">
@@ -963,36 +965,43 @@ function EndpointCard({ endpoint, code, onGenerate, onCopy, isCopied, compact = 
 
                         {Array.isArray(code.request) ? (
                             code.request.map((req, idx) => (
-                                <CodeBlock
+                                <EndpointCodeBlock
                                     key={idx}
                                     title={req.title}
                                     content={req.content}
                                     section={`request-${idx}`}
+                                    copiedSection={copiedSection}
+                                    onCopy={copyToClipboard}
                                 />
                             ))
                         ) : (
-                            <CodeBlock
+                            <EndpointCodeBlock
                                 title="Request"
                                 content={code.request}
                                 section="request"
+                                copiedSection={copiedSection}
+                                onCopy={copyToClipboard}
                             />
                         )}
 
-                        <CodeBlock
+                        <EndpointCodeBlock
                             title={`Success Response (${code.success.status})`}
                             content={code.success.body}
                             section="success"
-                            language="json"
+                            copiedSection={copiedSection}
+                            onCopy={copyToClipboard}
                         />
 
                         {code.errors && code.errors.length > 0 && (
                             <div>
                                 <h4 className="text-sm font-bold text-zinc-300 mb-3">Error Responses</h4>
                                 {code.errors.map((error, index) => (
-                                    <CodeBlock
+                                    <EndpointCodeBlock
                                         key={index}
                                         title={`${error.status} - ${error.description}`}
                                         content={error.body}
+                                        copiedSection={copiedSection}
+                                        onCopy={copyToClipboard}
                                         section={`error-${index}`}
                                         language="json"
                                     />

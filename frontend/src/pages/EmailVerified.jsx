@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Loader2, CheckCircle2, XCircle, ArrowRight, Minimize2, Shield } from 'lucide-react';
 import Button from '../components/ui/Button';
 import env from '../config/env';
 
@@ -12,6 +13,16 @@ export default function EmailVerified() {
     const [countdown, setCountdown] = useState(5);
 
     const isSuccess = status === 'success';
+
+    const handleAutoAction = useCallback(() => {
+        if (window.opener || window.history.length === 1) {
+            window.close();
+            // Fallback if window.close() is blocked
+            setTimeout(() => navigate('/login'), 1000);
+        } else {
+            navigate('/login');
+        }
+    }, [navigate]);
 
     useEffect(() => {
         const timer = setTimeout(() => setLoading(false), 800);
@@ -33,17 +44,7 @@ export default function EmailVerified() {
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [loading]);
-
-    const handleAutoAction = () => {
-        if (window.opener || window.history.length === 1) {
-            window.close();
-            // Fallback if window.close() is blocked
-            setTimeout(() => navigate('/login'), 1000);
-        } else {
-            navigate('/login');
-        }
-    };
+    }, [loading, handleAutoAction]);
 
     const handleClose = () => {
         window.close();

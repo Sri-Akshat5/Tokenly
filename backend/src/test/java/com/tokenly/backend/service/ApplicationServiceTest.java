@@ -1,11 +1,15 @@
 package com.tokenly.backend.service;
 
 import com.tokenly.backend.dto.request.application.CreateApplicationRequest;
+import com.tokenly.backend.entity.ApiKey;
 import com.tokenly.backend.entity.Application;
+import com.tokenly.backend.entity.AuthConfig;
 import com.tokenly.backend.entity.Client;
 import com.tokenly.backend.enums.ApplicationEnvironment;
-import com.tokenly.backend.exception.NotFoundException;
+import com.tokenly.backend.enums.ApplicationStatus;
 import com.tokenly.backend.repository.ApplicationRepository;
+import com.tokenly.backend.repository.AuthConfigRepository;
+import com.tokenly.backend.service.impl.ApplicationServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,8 +32,14 @@ class ApplicationServiceTest {
     @Mock
     private ApplicationRepository applicationRepository;
 
+    @Mock
+    private AuthConfigRepository authConfigRepository;
+
+    @Mock
+    private ApiKeyService apiKeyService;
+
     @InjectMocks
-    private ApplicationService applicationService;
+    private ApplicationServiceImpl applicationService;
 
     private Application testApplication;
     private Client testClient;
@@ -61,6 +71,9 @@ class ApplicationServiceTest {
             app.setId(UUID.randomUUID());
             return app;
         });
+        when(authConfigRepository.save(any(AuthConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(apiKeyService.generateForApplication(any(Application.class)))
+                .thenReturn(new ApiKeyService.ApiKeyWithPlaintext(new ApiKey(), "pk_test_123456"));
 
         // Act
         ApplicationService.ApplicationWithApiKey result = applicationService.createApplication(testClient, request);
@@ -123,12 +136,13 @@ class ApplicationServiceTest {
     void deleteApplication_WithValidId_ShouldDeleteApplication() {
         // Arrange
         when(applicationRepository.findByIdAndClient(testAppId, testClient)).thenReturn(Optional.of(testApplication));
-        doNothing().when(applicationRepository).delete(testApplication);
+        when(applicationRepository.save(any(Application.class))).thenReturn(testApplication);
 
         // Act
         applicationService.deleteApplication(testClient, testAppId);
 
-        // Assert
-        verify(applicationRepository).delete(testApplication);
+        // Assert (soft delete marks status as INACTIVE)
+        assertEquals(ApplicationStatus.INACTIVE, testApplication.getStatus());
+        verify(applicationRepository).save(testApplication);
     }
 }

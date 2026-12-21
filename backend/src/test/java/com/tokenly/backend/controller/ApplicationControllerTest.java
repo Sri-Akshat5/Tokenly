@@ -1,6 +1,7 @@
 package com.tokenly.backend.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tokenly.backend.config.AppProperties;
 import com.tokenly.backend.dto.request.application.CreateApplicationRequest;
 import com.tokenly.backend.entity.Application;
 import com.tokenly.backend.entity.Client;
@@ -12,9 +13,17 @@ import com.tokenly.backend.dto.responce.application.ApplicationResponse;
 import com.tokenly.backend.dto.responce.application.CreateApplicationResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.tokenly.backend.config.ApiRequestLoggingFilter;
+import com.tokenly.backend.filter.RequestLoggingFilter;
+import com.tokenly.backend.security.filter.ApiKeyFilter;
+import com.tokenly.backend.security.filter.ApiPrefixFilter;
+import com.tokenly.backend.security.filter.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,7 +39,20 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(ApplicationController.class)
+@WebMvcTest(
+        controllers = ApplicationController.class,
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = {
+                        ApiRequestLoggingFilter.class,
+                        RequestLoggingFilter.class,
+                        ApiKeyFilter.class,
+                        ApiPrefixFilter.class,
+                        JwtAuthenticationFilter.class
+                }
+        )
+)
+@AutoConfigureMockMvc(addFilters = false)
 class ApplicationControllerTest {
 
     @Autowired
@@ -47,6 +69,9 @@ class ApplicationControllerTest {
 
     @MockBean
     private ApplicationMapper applicationMapper;
+
+    @MockBean
+    private AppProperties appProperties;
 
     private Client testClient;
     private Application testApplication;

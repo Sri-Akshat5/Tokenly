@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
         
         ErrorResponse response = ErrorResponse.builder()
                 .success(false)
-                .message("Internal server error: " + ex.getMessage()) // Expose error for debugging (TEMPORARY)
+                .message("Internal server error")
                 .timestamp(Instant.now())
                 .path(request.getRequestURI())
                 .build();

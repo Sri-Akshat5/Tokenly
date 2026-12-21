@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import authService from '../services/authService';
@@ -7,7 +7,6 @@ import { Shield, Mail, Lock, Key, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function UserAuth() {
     const { appId } = useParams();
-    const navigate = useNavigate();
 
     const [appConfig, setAppConfig] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -23,7 +22,7 @@ export default function UserAuth() {
             try {
                 const response = await authService.getAppInfo(appId);
                 setAppConfig(response.data);
-            } catch (err) {
+            } catch {
                 setError('Failed to load application configuration.');
             } finally {
                 setLoading(false);

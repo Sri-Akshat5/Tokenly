@@ -21,7 +21,11 @@ public class SecurityConfig {
             "/api/auth/**",
             "/api/clients/login",
             "/api/clients/signup",
-            "/actuator/**"
+            "/actuator/health",
+            "/actuator/info",
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html"
     };
 
     @Bean

@@ -5,6 +5,7 @@ import com.tokenly.backend.dto.request.auth.UserLoginRequest;
 import com.tokenly.backend.dto.responce.auth.AuthResponse;
 import com.tokenly.backend.entity.Application;
 import com.tokenly.backend.security.authflow.AuthFlowResolver;
+import com.tokenly.backend.security.util.OriginValidator;
 import com.tokenly.backend.service.AuthService;
 import com.tokenly.backend.service.SessionService;
 import com.tokenly.backend.service.EmailService;
@@ -26,6 +27,7 @@ public class AuthServiceImpl implements AuthService {
     private final EmailService emailService;
     private final AppProperties appProperties;
     private final com.tokenly.backend.repository.ApiKeyRepository apiKeyRepository;
+    private final OriginValidator originValidator;
 
     private static final String OTP_PREFIX = "tokenly:otp:";
     private static final String MAGIC_PREFIX = "tokenly:magic:";
@@ -71,8 +73,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         if (targetRedirectUrl != null && !targetRedirectUrl.isBlank()) {
-            boolean isAllowed = new com.tokenly.backend.security.util.OriginValidator(new com.fasterxml.jackson.databind.ObjectMapper())
-                    .isAllowed(targetRedirectUrl, apiKey.getAllowedOrigins());
+            boolean isAllowed = originValidator.isAllowed(targetRedirectUrl, apiKey.getAllowedOrigins());
             
             if (!isAllowed) {
                 throw new com.tokenly.backend.exception.ForbiddenException("Invalid redirect URL");

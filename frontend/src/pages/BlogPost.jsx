@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
     Calendar,
@@ -17,7 +17,6 @@ import Navbar from '../components/layout/Navbar';
 import SEO from '../components/seo/SEO';
 import blogPosts from '../data/blogData';
 import { FooterSection } from './Landing';
-import env from '../config/env';
 
 const fadeUp = {
     hidden: { opacity: 0, y: 30 },
@@ -46,7 +45,6 @@ const categoryHeroColors = {
 
 export default function BlogPost() {
     const { slug } = useParams();
-    const navigate = useNavigate();
     const [copied, setCopied] = useState(false);
     const [activeHeading, setActiveHeading] = useState('');
 
@@ -114,12 +112,17 @@ export default function BlogPost() {
         setTimeout(() => setCopied(false), 2000);
     };
 
+    const postImageUrl = post.coverImage
+        ? `https://tokenly.codes${post.coverImage}`
+        : 'https://tokenly.codes/og-image.png';
+
     const postSchema = [
         {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
             headline: post.title,
             description: post.description,
+            image: [postImageUrl],
             datePublished: post.date,
             dateModified: post.date,
             url: `https://tokenly.codes/blog/${post.slug}`,
@@ -171,6 +174,7 @@ export default function BlogPost() {
                 title={post.title}
                 description={post.description}
                 url={`https://tokenly.codes/blog/${post.slug}`}
+                image={postImageUrl}
                 schema={postSchema}
                 ogType="article"
                 keywords={post.tags.join(', ')}
@@ -494,7 +498,7 @@ export default function BlogPost() {
     );
 }
 
-function ContentBlock({ block, index }) {
+function ContentBlock({ block }) {
     switch (block.type) {
         case 'heading':
             return (
@@ -644,6 +648,63 @@ function ContentBlock({ block, index }) {
                         </figcaption>
                     )}
                 </motion.figure>
+            );
+
+        case 'callout': {
+            const variants = {
+                tip: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200',
+                warning: 'bg-amber-500/10 border-amber-500/30 text-amber-200',
+                info: 'bg-blue-500/10 border-blue-500/30 text-blue-200',
+            };
+            const style = variants[block.variant] || variants.info;
+            return (
+                <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-30px' }}
+                    transition={{ duration: 0.4 }}
+                    className={`my-8 p-6 rounded-2xl border ${style}`}
+                >
+                    {block.title && (
+                        <h4 className="font-semibold text-white mb-2 text-base">{block.title}</h4>
+                    )}
+                    <p className="text-sm md:text-base leading-relaxed opacity-90">{block.text}</p>
+                </motion.div>
+            );
+        }
+
+        case 'table':
+            return (
+                <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-30px' }}
+                    transition={{ duration: 0.4 }}
+                    className="my-8 overflow-x-auto rounded-2xl border border-zinc-800/60 bg-zinc-950/60"
+                >
+                    <table className="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr className="border-b border-zinc-800 bg-zinc-900/50">
+                                {block.headers.map((header, i) => (
+                                    <th key={i} className="px-5 py-3.5 font-semibold text-white whitespace-nowrap">
+                                        {header}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/50">
+                            {block.rows.map((row, rIdx) => (
+                                <tr key={rIdx} className="hover:bg-zinc-900/30 transition-colors">
+                                    {row.map((cell, cIdx) => (
+                                        <td key={cIdx} className="px-5 py-3.5 text-zinc-400 leading-relaxed">
+                                            {cell}
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </motion.div>
             );
 
         default:

@@ -6,7 +6,6 @@ import Navbar from '../components/layout/Navbar';
 import SEO from '../components/seo/SEO';
 import blogPosts, { categories } from '../data/blogData';
 import { FooterSection } from './Landing';
-import env from '../config/env';
 
 const containerVariants = {
     hidden: { opacity: 0 },

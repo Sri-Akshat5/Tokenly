@@ -66,6 +66,11 @@ public class SessionServiceImpl implements SessionService {
              throw new UnauthorizedException("Invalid or expired refresh token");
         }
 
+        // 3. Enforce multi-tenant isolation: refresh token must belong to the requesting application
+        if (!session.getApplication().getId().equals(application.getId())) {
+            throw new UnauthorizedException("Invalid refresh token for this application");
+        }
+
         // 4. Check for token reuse (security: if reused, revoke entire family)
         List<Session> familySessions = sessionRepository.findAllByTokenFamilyAndRevokedFalse(session.getTokenFamily());
         if (familySessions.size() > 1) {

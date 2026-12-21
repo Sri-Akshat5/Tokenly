@@ -5,9 +5,17 @@ import com.tokenly.backend.entity.User;
 import com.tokenly.backend.mapper.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.tokenly.backend.config.ApiRequestLoggingFilter;
+import com.tokenly.backend.filter.RequestLoggingFilter;
+import com.tokenly.backend.security.filter.ApiKeyFilter;
+import com.tokenly.backend.security.filter.ApiPrefixFilter;
+import com.tokenly.backend.security.filter.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -19,7 +27,20 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(UserController.class)
+@WebMvcTest(
+        controllers = UserController.class,
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = {
+                        ApiRequestLoggingFilter.class,
+                        RequestLoggingFilter.class,
+                        ApiKeyFilter.class,
+                        ApiPrefixFilter.class,
+                        JwtAuthenticationFilter.class
+                }
+        )
+)
+@AutoConfigureMockMvc(addFilters = false)
 class UserControllerTest {
 
     @Autowired

@@ -105,7 +105,7 @@ export default function AuthConfig() {
             await api.put(`/admin/${appId}/auth-config`, config);
             setMessage({ type: 'success', text: 'Configuration saved successfully!' });
             setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-        } catch (error) {
+        } catch {
             setMessage({ type: 'error', text: 'Failed to save configuration' });
         } finally {
             setSaving(false);

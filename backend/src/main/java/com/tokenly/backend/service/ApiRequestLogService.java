@@ -27,6 +27,11 @@ public interface ApiRequestLogService {
     Page<ApiRequestLog> getLogsForClient(Client client, UUID applicationId, String requestType, Pageable pageable);
 
     /**
+     * Get total request count in last N hours for a specific client
+     */
+    Long getTotalRequestCountForClient(Client client, int hours);
+
+    /**
      * Get total request count in last N hours (all clients)
      */
     Long getTotalRequestCount(int hours);

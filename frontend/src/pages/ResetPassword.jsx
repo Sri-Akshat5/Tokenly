@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Shield, Lock, Eye, EyeOff, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Shield, Lock, Eye, EyeOff, CheckCircle2, ArrowRight } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import authService from '../services/authService';
@@ -14,15 +14,8 @@ export default function ResetPassword() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const [status, setStatus] = useState('form'); // form, loading, success, error
-    const [error, setError] = useState('');
-
-    useEffect(() => {
-        if (!token) {
-            setStatus('error');
-            setError('Missing or invalid reset token.');
-        }
-    }, [token]);
+    const [status, setStatus] = useState(() => (token ? 'form' : 'error')); // form, loading, success, error
+    const [error, setError] = useState(() => (token ? '' : 'Missing or invalid reset token.'));
 
     const handleSubmit = async (e) => {
         e.preventDefault();

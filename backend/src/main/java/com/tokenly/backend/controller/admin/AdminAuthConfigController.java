@@ -87,7 +87,6 @@ public class AdminAuthConfigController {
         config.setSignupEnabled(authConfigRequest.isSignupEnabled());
         config.setEmailVerificationRequired(authConfigRequest.isEmailVerificationRequired());
         config.setJwtCustomClaims(authConfigRequest.getJwtCustomClaims());
-        config.setJwtCustomClaims(authConfigRequest.getJwtCustomClaims());
         config.setGoogleClientId(authConfigRequest.getGoogleClientId());
         config.setGithubClientId(authConfigRequest.getGithubClientId());
         config.setGithubClientSecret(authConfigRequest.getGithubClientSecret());
